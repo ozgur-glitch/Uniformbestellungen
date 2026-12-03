@@ -13,7 +13,8 @@ import {
   StatusBar,
   Modal,
   Platform,
-  Share
+  Share,
+  ImageBackground
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -33,6 +34,7 @@ try {
 }
 
 const STORAGE_KEY = '@uniform_orders_key';
+const BANNER_IMAGE = require('./banner.png');
 
 export default function App() {
   // Formular-States
@@ -450,6 +452,7 @@ export default function App() {
     inputBg: darkMode ? '#2d2d2d' : '#fafafa',
     inputBorder: darkMode ? '#444444' : '#cccccc',
     headerBg: darkMode ? '#1a1a1a' : '#003366',
+    headerOverlay: darkMode ? 'rgba(0, 0, 0, 0.35)' : 'rgba(0, 0, 0, 0.05)',
     navBtnActive: darkMode ? '#444444' : '#002244',
     
     countBg: darkMode ? '#452b00' : '#fef3c7',
@@ -479,18 +482,24 @@ export default function App() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle={darkMode ? 'light-content' : 'dark-content'} backgroundColor={theme.headerBg} />
+      <StatusBar barStyle="light-content" backgroundColor={theme.headerBg} />
       
-      {/* Header */}
-      <View style={[styles.header, { backgroundColor: theme.headerBg }]}>
-        <Text style={styles.headerTitle}>Uniformen Verwaltung</Text>
-        <TouchableOpacity 
-          style={styles.modeToggle} 
-          onPress={() => setDarkMode(!darkMode)}
-        >
-          <Text style={styles.modeToggleText}>{darkMode ? '☀ Light' : '🌙 Dark'}</Text>
-        </TouchableOpacity>
-      </View>
+      {/* Header mit banner.png als Hintergrundbild */}
+      <ImageBackground
+        source={BANNER_IMAGE}
+        style={[styles.header, { backgroundColor: theme.headerBg }]}
+        imageStyle={styles.headerBannerImage}
+        resizeMode="cover"
+      >
+        <View style={[styles.headerOverlay, { backgroundColor: theme.headerOverlay }]}>
+          <TouchableOpacity 
+            style={styles.modeToggle} 
+            onPress={() => setDarkMode(!darkMode)}
+          >
+            <Text style={styles.modeToggleText}>{darkMode ? '☀ Light' : '🌙 Dark'}</Text>
+          </TouchableOpacity>
+        </View>
+      </ImageBackground>
 
       {/* Navigation Tabs */}
       <View style={styles.tabBar}>
@@ -910,26 +919,35 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingTop: 40,
-    paddingBottom: 20,
+    width: '100%',
+    aspectRatio: 16 / 9,
+    justifyContent: 'flex-start',
+  },
+  headerBannerImage: {
+    width: '100%',
+    height: '100%',
+  },
+  headerOverlay: {
+    flex: 1,
+    paddingTop: Platform.OS === 'android' ? 12 : 16,
+    paddingBottom: 12,
     paddingHorizontal: 15,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    justifyContent: 'flex-end',
+    alignItems: 'flex-start',
   },
   modeToggle: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    padding: 8,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
   },
   modeToggleText: {
     color: '#fff',
     fontSize: 12,
+    fontWeight: '600',
   },
   tabBar: {
     flexDirection: 'row',
