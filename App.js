@@ -67,7 +67,8 @@ export default function App() {
 
   // UI-States
   const [darkMode, setDarkMode] = useState(false);
-  const [activeTab, setActiveTab] = useState('orders'); 
+  const [activeTab, setActiveTab] = useState('orders');
+  const [isManualOpen, setIsManualOpen] = useState(false); // Standard: zugeklappt
 
   useEffect(() => {
     loadOrders();
@@ -451,8 +452,8 @@ export default function App() {
     subText: darkMode ? '#aaaaaa' : '#666666',
     inputBg: darkMode ? '#2d2d2d' : '#fafafa',
     inputBorder: darkMode ? '#444444' : '#cccccc',
-    headerBg: darkMode ? '#1a1a1a' : '#003366',
-    headerOverlay: darkMode ? 'rgba(0, 0, 0, 0.35)' : 'rgba(0, 0, 0, 0.05)',
+    headerBg: '#052a4f',
+    headerOverlay: darkMode ? 'rgba(0, 0, 0, 0.25)' : 'transparent',
     navBtnActive: darkMode ? '#444444' : '#002244',
     
     countBg: darkMode ? '#452b00' : '#fef3c7',
@@ -484,21 +485,14 @@ export default function App() {
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <StatusBar barStyle="light-content" backgroundColor={theme.headerBg} />
       
-      {/* Header mit banner.png als Hintergrundbild */}
+      {/* Vollflächiger Header mit banner.png */}
       <ImageBackground
         source={BANNER_IMAGE}
         style={[styles.header, { backgroundColor: theme.headerBg }]}
         imageStyle={styles.headerBannerImage}
         resizeMode="cover"
       >
-        <View style={[styles.headerOverlay, { backgroundColor: theme.headerOverlay }]}>
-          <TouchableOpacity 
-            style={styles.modeToggle} 
-            onPress={() => setDarkMode(!darkMode)}
-          >
-            <Text style={styles.modeToggleText}>{darkMode ? '☀ Light' : '🌙 Dark'}</Text>
-          </TouchableOpacity>
-        </View>
+        <View style={[styles.headerOverlay, { backgroundColor: theme.headerOverlay }]} />
       </ImageBackground>
 
       {/* Navigation Tabs */}
@@ -850,6 +844,35 @@ export default function App() {
       {/* INHALT: TAB BACKUP */}
       {activeTab === 'backup' && (
         <ScrollView style={{ padding: 10 }}>
+          {/* Erscheinungsbild (Dark / Light Mode) */}
+          <View style={[styles.card, { backgroundColor: theme.card }]}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>ERSCHEINUNGSBILD</Text>
+            <View style={styles.themeRow}>
+              <View style={{ flex: 1, paddingRight: 10 }}>
+                <Text style={[styles.orderTextBold, { color: theme.text, fontSize: 14 }]}>
+                  {darkMode ? 'Dunkles Design aktiv' : 'Helles Design aktiv'}
+                </Text>
+                <Text style={[styles.orderText, { color: theme.subText, fontSize: 12 }]}>
+                  Wechsle zwischen hellem und dunklem Farbschema.
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={[
+                  styles.themeToggleBtn,
+                  { 
+                    backgroundColor: darkMode ? '#2d2d2d' : '#003366',
+                    borderColor: darkMode ? '#555555' : '#003366'
+                  }
+                ]}
+                onPress={() => setDarkMode(!darkMode)}
+              >
+                <Text style={styles.themeToggleBtnText}>
+                  {darkMode ? '☀️ Hell' : '🌙 Dunkel'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
           {/* Daten-Backup (JSON Export / Import) */}
           <View style={[styles.card, { backgroundColor: theme.card }]}>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>DATEN-BACKUP</Text>
@@ -882,24 +905,40 @@ export default function App() {
             </TouchableOpacity>
           </View>
 
-          {/* Benutzerhandbuch / Anleitung */}
+          {/* Benutzerhandbuch / Anleitung (Auf- und zuklappbar, Standard zugeklappt) */}
           <View style={[styles.card, { backgroundColor: theme.card }]}>
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>📖 Benutzerhandbuch</Text>
-            <Text style={[styles.devText, { color: theme.subText, marginBottom: 8 }]}>
-              • <Text style={{ fontWeight: 'bold', color: theme.text }}>Bestellungen erfassen:</Text> Gib den Namen ein und drücke Enter, um zum Datumsfeld zu springen. Bekannte Namen werden während der Eingabe als Vorschlag angezeigt.
-            </Text>
-            <Text style={[styles.devText, { color: theme.subText, marginBottom: 8 }]}>
-              • <Text style={{ fontWeight: 'bold', color: theme.text }}>Datumsformat:</Text> Gib das Datum 8-stellig ein (z.B. 22062026 für den 22.06.2026). Es wird automatisch formatiert.
-            </Text>
-            <Text style={[styles.devText, { color: theme.subText, marginBottom: 8 }]}>
-              • <Text style={{ fontWeight: 'bold', color: theme.text }}>Bearbeiten & Löschen:</Text> Nutze die Symbole neben den Einträgen. Das Löschen erfordert eine Sicherheitsbestätigung.
-            </Text>
-            <Text style={[styles.devText, { color: theme.subText, marginBottom: 8 }]}>
-              • <Text style={{ fontWeight: 'bold', color: theme.text }}>Statistiken & Profile:</Text> 3M (Rot), 6M (Türkis) und 12M (Grün) besitzen klare, unterscheidbare Farben. Alle Spalten sind klickbar zum Sortieren.
-            </Text>
-            <Text style={[styles.devText, { color: theme.subText, marginBottom: 4 }]}>
-              • <Text style={{ fontWeight: 'bold', color: theme.text }}>Daten-Backup:</Text> Exportiere deine Daten als JSON-Datei und importiere sie bei Bedarf wieder.
-            </Text>
+            <TouchableOpacity
+              style={styles.accordionHeader}
+              onPress={() => setIsManualOpen(!isManualOpen)}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 0 }]}>
+                📖 Benutzerhandbuch
+              </Text>
+              <Text style={[styles.accordionArrow, { color: theme.subText }]}>
+                {isManualOpen ? '▲' : '▼'}
+              </Text>
+            </TouchableOpacity>
+
+            {isManualOpen && (
+              <View style={{ marginTop: 12 }}>
+                <Text style={[styles.devText, { color: theme.subText, marginBottom: 8 }]}>
+                  • <Text style={{ fontWeight: 'bold', color: theme.text }}>Bestellungen erfassen:</Text> Gib den Namen ein und drücke Enter, um zum Datumsfeld zu springen. Bekannte Namen werden während der Eingabe als Vorschlag angezeigt.
+                </Text>
+                <Text style={[styles.devText, { color: theme.subText, marginBottom: 8 }]}>
+                  • <Text style={{ fontWeight: 'bold', color: theme.text }}>Datumsformat:</Text> Gib das Datum 8-stellig ein (z.B. 22062026 für den 22.06.2026). Es wird automatisch formatiert.
+                </Text>
+                <Text style={[styles.devText, { color: theme.subText, marginBottom: 8 }]}>
+                  • <Text style={{ fontWeight: 'bold', color: theme.text }}>Bearbeiten & Löschen:</Text> Nutze die Symbole neben den Einträgen. Das Löschen erfordert eine Sicherheitsbestätigung.
+                </Text>
+                <Text style={[styles.devText, { color: theme.subText, marginBottom: 8 }]}>
+                  • <Text style={{ fontWeight: 'bold', color: theme.text }}>Statistiken & Profile:</Text> 3M (Rot), 6M (Türkis) und 12M (Grün) besitzen klare, unterscheidbare Farben. Alle Spalten sind klickbar zum Sortieren.
+                </Text>
+                <Text style={[styles.devText, { color: theme.subText, marginBottom: 4 }]}>
+                  • <Text style={{ fontWeight: 'bold', color: theme.text }}>Daten-Backup:</Text> Exportiere deine Daten als JSON-Datei und importiere sie bei Bedarf wieder.
+                </Text>
+              </View>
+            )}
           </View>
 
           {/* Entwicklerinformationen Box */}
@@ -921,7 +960,6 @@ const styles = StyleSheet.create({
   header: {
     width: '100%',
     aspectRatio: 16 / 9,
-    justifyContent: 'flex-start',
   },
   headerBannerImage: {
     width: '100%',
@@ -929,25 +967,6 @@ const styles = StyleSheet.create({
   },
   headerOverlay: {
     flex: 1,
-    paddingTop: Platform.OS === 'android' ? 12 : 16,
-    paddingBottom: 12,
-    paddingHorizontal: 15,
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'flex-start',
-  },
-  modeToggle: {
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-  },
-  modeToggleText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
   },
   tabBar: {
     flexDirection: 'row',
@@ -976,6 +995,32 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 10,
+  },
+  themeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  themeToggleBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  themeToggleBtnText: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  accordionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  accordionArrow: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    paddingLeft: 10,
   },
   input: {
     borderWidth: 1,
