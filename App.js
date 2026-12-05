@@ -14,7 +14,7 @@ import {
   Modal,
   Platform,
   Share,
-  ImageBackground
+  Image
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -452,8 +452,8 @@ export default function App() {
     subText: darkMode ? '#aaaaaa' : '#666666',
     inputBg: darkMode ? '#2d2d2d' : '#fafafa',
     inputBorder: darkMode ? '#444444' : '#cccccc',
-    headerBg: '#052a4f',
-    headerOverlay: darkMode ? 'rgba(0, 0, 0, 0.25)' : 'transparent',
+    headerBg: '#052643',
+    headerOverlay: darkMode ? 'rgba(0, 0, 0, 0.22)' : 'transparent',
     navBtnActive: darkMode ? '#444444' : '#002244',
     
     countBg: darkMode ? '#452b00' : '#fef3c7',
@@ -483,17 +483,23 @@ export default function App() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <StatusBar barStyle="light-content" backgroundColor={theme.headerBg} />
+      <StatusBar
+        translucent={true}
+        barStyle="light-content"
+        backgroundColor="transparent"
+      />
       
-      {/* Vollflächiger Header mit banner.png */}
-      <ImageBackground
-        source={BANNER_IMAGE}
-        style={[styles.header, { backgroundColor: theme.headerBg }]}
-        imageStyle={styles.headerBannerImage}
-        resizeMode="cover"
-      >
-        <View style={[styles.headerOverlay, { backgroundColor: theme.headerOverlay }]} />
-      </ImageBackground>
+      {/* Stark verkleinerter Panorama-Header (~halb so hoch wie 3:1) */}
+      <View style={[styles.header, { backgroundColor: theme.headerBg }]}>
+        <Image
+          source={BANNER_IMAGE}
+          style={styles.headerBannerImage}
+          resizeMode="cover"
+        />
+        {darkMode && (
+          <View style={[styles.headerOverlay, { backgroundColor: theme.headerOverlay }]} />
+        )}
+      </View>
 
       {/* Navigation Tabs */}
       <View style={styles.tabBar}>
@@ -959,14 +965,16 @@ const styles = StyleSheet.create({
   },
   header: {
     width: '100%',
-    aspectRatio: 16 / 9,
+    aspectRatio: 6 / 1,
+    overflow: 'hidden',
+    position: 'relative',
   },
   headerBannerImage: {
     width: '100%',
     height: '100%',
   },
   headerOverlay: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
   },
   tabBar: {
     flexDirection: 'row',
