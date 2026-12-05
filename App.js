@@ -34,7 +34,7 @@ try {
 }
 
 const STORAGE_KEY = '@uniform_orders_key';
-const BANNER_IMAGE = require('./banner.png');
+const BANNER_IMAGE = require('./header.png');
 
 export default function App() {
   // Formular-States
@@ -489,7 +489,7 @@ export default function App() {
         backgroundColor="transparent"
       />
       
-      {/* Stark verkleinerter Panorama-Header (~halb so hoch wie 3:1) */}
+      {/* Ausgewogener kompakter Header mit header.png */}
       <View style={[styles.header, { backgroundColor: theme.headerBg }]}>
         <Image
           source={BANNER_IMAGE}
@@ -965,7 +965,8 @@ const styles = StyleSheet.create({
   },
   header: {
     width: '100%',
-    aspectRatio: 6 / 1,
+    aspectRatio: 3.4 / 1,
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 24 : 0,
     overflow: 'hidden',
     position: 'relative',
   },
